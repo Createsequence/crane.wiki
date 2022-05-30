@@ -31,7 +31,6 @@ crane 对 Json 的操作基于 ObjectMapper 的`top.xiajibagao.crane.jackson.imp
 public class ExampleCraneJacksonConfig {
 
     @Primary
-    @Order
     @Bean
     public ObjectMapper serializeObjectMapper(DynamicJsonNodeModule dynamicJsonNodeModule) {
         ObjectMapper objectMapper = new ObjectMapper();
@@ -42,9 +41,9 @@ public class ExampleCraneJacksonConfig {
 }
 ~~~
 
-> **注意：由于 crane 内部组件默认会注册一个名为 `CraneInnerObjectMapper` 的 ObjectMapper 实例，因此如果再注册 ObjectMapper 的时候务必添加 `@Primary` 注解，否则其他一些框架默认直接根据 `ObjectMapper.class` 查找依赖，此时根据 Class 找到了多个实例，就会报错。**
+> 注意：由于 crane 内部组件默认会注册一个名为 `CraneInnerObjectMapper` 的 ObjectMapper 实例，因此如果再注册 ObjectMapper 的时候务必添加 `@Primary` 注解，否则其他一些框架默认直接根据 `ObjectMapper.class` 查找依赖，此时根据 Class 找到了多个实例，就会报错。
 
-**自定义ObjectMapper**
+**自定义CraneInnerObjectMapper**
 
 crane 内部会向 spring 注册一个名为 **“CraneInnerObjectMapper”** 的 ObjectMapper 实例，该实例用于构建填充时的 JsonNode 以及一些读写场景。
 
@@ -64,7 +63,7 @@ public ObjectMapper objectMapper() {
 }
 ~~~
 
-用户可以选择通过 `@PostConstruct` 注解，继承 `AbstractBeanFactoryAwareAdvisingPostProcessor` 或实现 `ApplicationRunner` 等方式，等到内部实例注册完毕后再同步配置，也可以直接重新声明一个同名类，覆盖默认配置。
+因此，用户可以选择通过 `@PostConstruct` 注解，继承 `AbstractBeanFactoryAwareAdvisingPostProcessor` 或实现 `ApplicationRunner` 等方式，等到内部实例注册完毕后再同步配置，也可以直接重新声明一个同名类，覆盖默认配置。
 
 ### 2、类与字段配置
 
@@ -103,9 +102,9 @@ private String id;
 private String userName;
 ~~~
 
-此处配置略有繁琐，但考虑到一般不太可能一个字段需要对 JavaBean 和 Json 对象进行完全相同的填充操作，因此这一块计划留到后续再优化（如果有什么好的想法也欢迎反馈）。
-
 由于 `JacksonAssembler` 和 `JacksonDisssembler` 无法用于处理普通 JavaBean，而 `BeanReflexAssembler` 和 `BeanReflexDisassembler` 也无法用于处理 JsonNode，如果强行使用可能会导致意外结果，因此一般推荐**针对 Json 的操作配置与针对普通 JavaBean 的操作配置最好分组**，为此 crane 默认为 Json 操作提供了一个分组标识接口 `top.xiajibagao.crane.jackson.impl.helper.JsonGroup`。
+
+> 此处配置略有繁琐，但考虑到一般不太可能一个字段同时需要对 JavaBean 和 Json 对象进行完全相同的填充操作，因此这一块计划留到后续再优化，如果有什么好的想法也欢迎反馈。
 
 
 
